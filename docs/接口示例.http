@@ -1,0 +1,127 @@
+# 需要 VS Code 扩展：REST Client（humao.rest-client）
+# 先执行登录，把返回的 access_token 粘贴到 @accessToken
+
+@baseUrl = http://127.0.0.1:8000
+@accessToken = PASTE_ACCESS_TOKEN_HERE
+
+### 存活探针
+GET {{baseUrl}}/health/live
+
+### 就绪探针（含数据库）
+GET {{baseUrl}}/health/ready
+
+### 注册普通用户
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "alice@example.com",
+  "full_name": "Alice",
+  "password": "AlicePass123!"
+}
+
+### 管理员登录（OAuth2 password flow）
+POST {{baseUrl}}/api/v1/auth/token
+Content-Type: application/x-www-form-urlencoded
+
+username=admin@flowdesk.io&password=Admin12345!
+
+### 当前用户
+GET {{baseUrl}}/api/v1/auth/me
+Authorization: Bearer {{accessToken}}
+
+### 刷新令牌
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "PASTE_REFRESH_TOKEN_HERE"
+}
+
+### 修改密码
+POST {{baseUrl}}/api/v1/auth/change-password
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "current_password": "Admin12345!",
+  "new_password": "NewAdminPass456!"
+}
+
+### 创建工单
+POST {{baseUrl}}/api/v1/tickets
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "VPN 无法连接",
+  "description": "在家办公时 VPN 客户端一直提示超时，需要协助排查。",
+  "priority": "high"
+}
+
+### 工单列表（分页 + 过滤 + 搜索）
+GET {{baseUrl}}/api/v1/tickets?page=1&page_size=20&status=open&q=VPN
+Authorization: Bearer {{accessToken}}
+
+### 工单统计概览
+GET {{baseUrl}}/api/v1/tickets/stats
+Authorization: Bearer {{accessToken}}
+
+### 工单详情
+GET {{baseUrl}}/api/v1/tickets/1
+Authorization: Bearer {{accessToken}}
+
+### 流转 + 指派（version 必须与当前版本一致）
+PATCH {{baseUrl}}/api/v1/tickets/1
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "in_progress",
+  "assignee_id": 1,
+  "version": 1
+}
+
+### 添加公开评论
+POST {{baseUrl}}/api/v1/tickets/1/comments
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "body": "已收到，正在排查。"
+}
+
+### 添加内部备注（仅 agent/admin 生效）
+POST {{baseUrl}}/api/v1/tickets/1/comments
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "body": "内部：疑似交换机端口故障。",
+  "is_internal": true
+}
+
+### 评论列表
+GET {{baseUrl}}/api/v1/tickets/1/comments?page=1&page_size=20
+Authorization: Bearer {{accessToken}}
+
+### 用户列表（仅管理员）
+GET {{baseUrl}}/api/v1/users?page=1&page_size=20&role=agent
+Authorization: Bearer {{accessToken}}
+
+### 可指派员工列表（客服/管理员）
+GET {{baseUrl}}/api/v1/users/staff
+Authorization: Bearer {{accessToken}}
+
+### 修改用户角色（仅管理员）
+PATCH {{baseUrl}}/api/v1/users/2
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "role": "agent"
+}
+
+### 审计日志（仅管理员）
+GET {{baseUrl}}/api/v1/audit-logs?page=1&page_size=20&action=ticket.created
+Authorization: Bearer {{accessToken}}

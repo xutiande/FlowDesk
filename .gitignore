@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Node / 前端
+node_modules/
+npm-debug.log*
+frontend/dist/
+
+# 环境与本地数据
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.sqlite3
+instance/
+
+# 工具缓存
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# 本地临时脚本
+/test.py
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
